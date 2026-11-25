@@ -118,6 +118,11 @@ export class InsumosCreateComponent implements OnInit {
                 valor: c.valor
             }));
 
+            // No enviar el campo cuando no tiene valor: Mongoose rechaza `null` en el enum de unidadMedida.
+            const unidadMedida = this.unidadMedida?.id
+                ? { unidadMedida: this.unidadMedida.id as IInsumo['unidadMedida'] }
+                : (this.insumoEdit ? { unidadMedida: null } : {});
+
             if (this.insumoEdit) {
                 insumo = {
                     ...this.insumoEdit,
@@ -125,7 +130,7 @@ export class InsumosCreateComponent implements OnInit {
                     codigo: codigosMapped,
                     tipo: this.tipo.id,
                     requiereEspecificacion: this.check,
-                    unidadMedida: this.unidadMedida?.id ?? null,
+                    ...unidadMedida,
                     observaciones: this.observaciones
                 };
             } else {
@@ -134,8 +139,8 @@ export class InsumosCreateComponent implements OnInit {
                     codigo: codigosMapped,
                     tipo: this.tipo.id,
                     estado: 'activo',
-                    unidadMedida: this.unidadMedida?.id ?? null,
                     requiereEspecificacion: this.check,
+                    ...unidadMedida,
                     observaciones: this.observaciones
                 };
             }
