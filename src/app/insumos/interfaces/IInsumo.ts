@@ -1,4 +1,5 @@
 export interface IInsumo {
+    unidadMedida?: 'ml' | 'grs' | 'cápsulas';
     id?: string;
     nombre: string;
     codigo: {
