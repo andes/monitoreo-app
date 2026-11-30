@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Plex } from '@andes/plex';
 import { VademecumService } from './services/vademecum.service';
-import { IVademecumEntry } from './interfaces/IVademecum';
+import { IVademecumEntry, IVademecumCatalogItem } from './interfaces/IVademecum';
 
 @Component({
     selector: 'app-vademecum',
@@ -11,6 +11,8 @@ import { IVademecumEntry } from './interfaces/IVademecum';
 })
 export class VademecumComponent implements OnInit {
     public searchTerm = '';
+    public selectedAction: IVademecumCatalogItem = null;
+    public selectedDrug: IVademecumCatalogItem = null;
     public medicamentosOriginales: IVademecumEntry[] = [];
     public medicamentos: IVademecumEntry[] = [];
     public selectedItem: IVademecumEntry = null;
@@ -64,8 +66,38 @@ export class VademecumComponent implements OnInit {
         this.plex.updateTitle('ANDES | Vademécum');
     }
 
+    public get puedeBuscar(): boolean {
+        return Boolean(
+            (this.searchTerm && this.searchTerm.trim()) ||
+            this.selectedAction ||
+            this.selectedDrug
+        );
+    }
+
+    public loadActions(event): void {
+        const params: { q?: string; limit: number } = { limit: 30 };
+        if (event.query && event.query.trim()) {
+            params.q = event.query.trim();
+        }
+        this.vademecumService.searchActions(params).subscribe(
+            (data) => event.callback(data || []),
+            () => event.callback([])
+        );
+    }
+
+    public loadDrugs(event): void {
+        const params: { q?: string; limit: number } = { limit: 30 };
+        if (event.query && event.query.trim()) {
+            params.q = event.query.trim();
+        }
+        this.vademecumService.searchDrugs(params).subscribe(
+            (data) => event.callback(data || []),
+            () => event.callback([])
+        );
+    }
+
     public buscar(): void {
-        if (!this.searchTerm || !this.searchTerm.trim()) {
+        if (!this.puedeBuscar) {
             this.medicamentosOriginales = [];
             this.medicamentos = [];
             this.selectedItem = null;
@@ -73,10 +105,21 @@ export class VademecumComponent implements OnInit {
             return;
         }
 
+        const params: { q?: string; action?: string; drug?: string; limit: number } = { limit: 50 };
+        if (this.searchTerm && this.searchTerm.trim()) {
+            params.q = this.searchTerm.trim();
+        }
+        if (this.selectedAction) {
+            params.action = String(this.selectedAction.id);
+        }
+        if (this.selectedDrug) {
+            params.drug = String(this.selectedDrug.id);
+        }
+
         this.loading = true;
         this.searched = true;
         this.selectedItem = null;
-        this.vademecumService.searchMedications({ q: this.searchTerm.trim(), limit: 50 }).subscribe(
+        this.vademecumService.searchMedications(params).subscribe(
             (data: IVademecumEntry[]) => {
                 this.medicamentosOriginales = data || [];
                 this.aplicarFiltros();
@@ -200,15 +243,6 @@ export class VademecumComponent implements OnInit {
     public seleccionar(item: IVademecumEntry): void {
         this.selectedItem = item;
         this.atributos = this.buildAtributos(item);
-
-        if (item.id) {
-            this.vademecumService.getMedicationById(item.id).subscribe((detail) => {
-                if (detail && this.selectedItem && this.selectedItem.id === item.id) {
-                    this.selectedItem = { ...this.selectedItem, ...detail };
-                    this.atributos = this.buildAtributos(this.selectedItem);
-                }
-            });
-        }
     }
 
     public cerrar(): void {

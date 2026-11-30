@@ -7,14 +7,23 @@
         </header>
 
         <plex-wrapper>
-            <plex-text [(ngModel)]="searchTerm" name="searchTerm" [debounce]="400" (change)="buscar()"
-                       placeholder="Buscar medicamento o insumo por nombre comercial, genérico, código de barras o ATC..." [autoFocus]="true">
+            <plex-text [(ngModel)]="searchTerm" name="searchTerm" label="Medicamento / Insumo" [debounce]="400" (change)="buscar()"
+                       placeholder="Nombre comercial, droga, código de barras o ATC..." [autoFocus]="true">
             </plex-text>
-            <plex-button type="success" label="Buscar" (click)="buscar()" [disabled]="!searchTerm || loading">
+            <plex-select [(ngModel)]="selectedAction" name="selectedAction" label="Acción Terapéutica"
+                         idField="id" labelField="descripcion" placeholder="Buscar acción terapéutica..."
+                         (getData)="loadActions($event)" (change)="buscar()">
+            </plex-select>
+            <plex-select [(ngModel)]="selectedDrug" name="selectedDrug" label="Droga (Genérico)"
+                         idField="id" labelField="descripcion" placeholder="Buscar droga..."
+                         (getData)="loadDrugs($event)" (change)="buscar()">
+            </plex-select>
+            <plex-button type="success" label="Buscar" (click)="buscar()" [disabled]="!puedeBuscar || loading">
             </plex-button>
-            <plex-button *ngIf="medicamentosOriginales.length" [type]="showFiltros ? 'info' : 'default'"
-                         [icon]="showFiltros ? 'chevron-up' : 'filter-outline'"
-                         [tooltip]="showFiltros ? 'Ocultar filtros' : 'Mostrar filtros'"
+            <plex-button *ngIf="medicamentosOriginales.length" type="info"
+                         [icon]="showFiltros ? 'chevron-up' : 'chevron-down'"
+                         [tooltip]="showFiltros ? 'Ocultar filtros adicionales' : 'Mostrar filtros adicionales'"
+                         tooltipPosition="left"
                          (click)="showFiltros = !showFiltros">
             </plex-button>
         </plex-wrapper>

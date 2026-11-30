@@ -1,3 +1,8 @@
+export interface IVademecumCatalogItem {
+    id: number;
+    descripcion: string;
+}
+
 export interface IVademecumEntry {
     id: number;
     estado: string;
