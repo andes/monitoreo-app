@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ElementosRupListadoService, FilterKey } from '../elementos-rup-listado.service';
+import { ElementosRupListadoService, FilterKey, normalizarTexto } from '../elementos-rup-listado.service';
 import { switchMap, distinct, map, toArray } from 'rxjs/operators';
 import { from } from 'rxjs';
 import { ISnomedConcept } from 'src/app/shared/ISnomedConcept';
@@ -78,7 +78,7 @@ export class RUPFiltrosElementosRupComponent {
     }
 
     onSearchChange() {
-        const termino = this.busqueda?.toLowerCase().trim();
+        const termino = normalizarTexto(this.busqueda);
         if (!termino) {
             this.listadoService.setFilter('concepto', null);
             return;

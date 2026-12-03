@@ -7,6 +7,14 @@ import { mergeObject } from '@andes/shared';
 
 export type FilterKey = 'tipo' | 'componente' | 'concepto';
 
+export function normalizarTexto(valor: any): string {
+    return String(valor ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+}
+
 
 @Injectable()
 export class ElementosRupListadoService {
@@ -64,11 +72,14 @@ export class ElementosRupListadoService {
             pass = pass && elemento.tipo === filtros.tipo;
         }
         if (filtros.concepto) {
-            const termino = filtros.concepto.toLowerCase();
+            const termino = normalizarTexto(filtros.concepto);
 
             const coincide = elemento.conceptos?.some(c =>
-                c.conceptId?.toLowerCase().includes(termino) ||
-                c.term?.toLowerCase().includes(termino)
+                normalizarTexto(c.conceptId).includes(termino) ||
+                normalizarTexto(c.id).includes(termino) ||
+                normalizarTexto(c._id?.$oid).includes(termino) ||
+                normalizarTexto(c.term).includes(termino) ||
+                normalizarTexto(c.fsn).includes(termino)
             );
 
             pass = pass && coincide;
