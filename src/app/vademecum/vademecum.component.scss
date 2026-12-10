@@ -1,0 +1,37 @@
+:host ::ng-deep plex-layout-main .plex-box-content {
+    display: flex;
+    flex-direction: column;
+}
+
+:host ::ng-deep plex-table {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+:host ::ng-deep plex-table > section {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.table-atributos {
+    font-size: 0.875rem;
+
+    th {
+        background-color: rgba(0, 0, 0, 0.05);
+    }
+
+    td {
+        padding: 0.35rem 0.5rem;
+    }
+}
+
+.selectable {
+    cursor: pointer;
+}
+
+.selected {
+    background-color: rgba(0, 168, 204, 0.12) !important;
+}
